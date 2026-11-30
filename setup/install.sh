@@ -4,7 +4,7 @@
 # This script installs only the necessary runtime files for QuickMC
 # It does NOT copy the entire repository - only the compiled executable and required files
 
-source ../.venv/bin/activate
+cd setup || true
 
 # Build
 CC=gcc python -m nuitka --standalone --windows-console-mode=force \
@@ -17,9 +17,11 @@ CC=gcc python -m nuitka --standalone --windows-console-mode=force \
  --lto=yes \
  --pgo-c \
  --pgo-python \
- --target-arch=x86-64-v3 \
- --jobs=16 \
+ --target-arch=native \
+ --jobs=18 \
  --output-filename="QuickMC" \
+ --gi-version=Gdk=4.0 \
+ --gi-version=Gtk=4.0 \
  ../src/main.py
 
 # Make directories

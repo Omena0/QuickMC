@@ -242,7 +242,7 @@ class AuthManager:
             for backend in backends:
                 try:
                     print(f"Trying webview backend: {backend}")
-                    webview.start(private_mode=False, func=web_server.start, gui=backend, debug=False)  # type: ignore[arg-type]
+                    webview.start(private_mode=False, func=web_server.start, gui=backend, debug=False)
                     print(f"Successfully started webview with {backend}")
                     return True
                 except Exception as e:  # noqa: BLE001

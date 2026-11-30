@@ -1,9 +1,9 @@
 """Minecraft installation management."""
 
-from collections.abc import Callable
 from typing import Any
 
 import minecraft_launcher_lib as mcl
+from minecraft_launcher_lib.types import CallbackDict, FabricLoader
 from tqdm import tqdm
 
 from exceptions import InstallationError
@@ -50,7 +50,7 @@ class InstallationManager:
         except Exception as e:
             raise InstallationError(f"Failed to install Fabric: {e}") from e
     
-    def _get_fabric_version(self, fabric_versions: list) -> str:
+    def _get_fabric_version(self, fabric_versions: list[FabricLoader]) -> str:
         """Get the Fabric version to install based on configuration."""
         config_version = self.config["fabric"]["loader_version"]
         
@@ -87,7 +87,7 @@ class InstallationManager:
                 minecraft_version,
                 self.minecraft_dir,
                 loader_version=fabric_version,
-                callback=callback,  # type: ignore[arg-type]
+                callback=callback,
             )
 
             if self._progress_bar:
@@ -100,7 +100,7 @@ class InstallationManager:
                 self._progress_bar = None
             raise InstallationError(f"Fabric installation failed: {e}") from e
     
-    def _create_progress_callback(self) -> dict[str, Callable]:
+    def _create_progress_callback(self) -> CallbackDict:
         """Create progress callback for installation."""
         def set_status(status: str) -> None:
             print(f"Status: {status}")

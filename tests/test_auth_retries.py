@@ -42,16 +42,22 @@ class FakeMicrosoftAccount:
         return {'id': '1234', 'name': 'tester'}
 
 
-class FakeMCL(types.SimpleNamespace):
-    def __init__(self):
-        super().__init__()
+class FakeExceptions:
+    class AzureAppNotPermitted(Exception):
+        pass
+
+    class AccountNotOwnMinecraft(Exception):
+        pass
+
+
+class FakeMCL(types.ModuleType):
+    microsoft_account: FakeMicrosoftAccount
+    exceptions: type[FakeExceptions]
+
+    def __init__(self) -> None:
+        super().__init__('minecraft_launcher_lib')
         self.microsoft_account = FakeMicrosoftAccount()
-        class Exc:
-            class AzureAppNotPermitted(Exception):
-                pass
-            class AccountNotOwnMinecraft(Exception):
-                pass
-        self.exceptions = Exc
+        self.exceptions = FakeExceptions
 
 
 def test_auth_process_with_retries():

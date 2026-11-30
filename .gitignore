@@ -3,3 +3,4 @@ __build
 *.pyd
 *.pyc
 __pycache__
+*_cache

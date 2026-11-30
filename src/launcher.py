@@ -6,6 +6,7 @@ import sys
 from typing import Any
 
 import minecraft_launcher_lib as mcl
+from minecraft_launcher_lib.types import MinecraftOptions
 
 from exceptions import JavaNotFoundError, LaunchError
 from platform_utils import JavaDetector, PlatformUtils
@@ -28,7 +29,7 @@ class MinecraftLauncher:
             options = self._build_launch_options(version, login_data)
 
             # Get launch command
-            command = mcl.command.get_minecraft_command(version, self.minecraft_dir, options)  # type: ignore[arg-type]
+            command = mcl.command.get_minecraft_command(version, self.minecraft_dir, options)
 
             # Change to Minecraft directory
             os.chdir(self.minecraft_dir)
@@ -70,7 +71,7 @@ class MinecraftLauncher:
             self.config["java"]["executable_path"] = java_path
             print(f"Auto-detected Java: {java_path}")
 
-    def _build_launch_options(self, version: str, login_data: dict[str, Any]) -> dict[str, Any]:
+    def _build_launch_options(self, version: str, login_data: dict[str, Any]) -> MinecraftOptions:
         """Build launch options from configuration and login data."""
         java_config = self.config["java"]
         launch_config = self.config.get("launch", {})
@@ -78,7 +79,7 @@ class MinecraftLauncher:
         # Build JVM arguments
         jvm_args = self._build_jvm_arguments(version, java_config, launch_config)
 
-        options = {
+        options: MinecraftOptions = {
             "username": login_data["name"],
             "uuid": login_data["id"],
             "token": login_data["access_token"],
@@ -89,10 +90,6 @@ class MinecraftLauncher:
             "launcherVersion": "1.4",
             "gameDirectory": self.minecraft_dir
         }
-
-        # Add optional settings
-        if launch_config.get("skip_asset_verification", False):
-            options["skipAssetVerification"] = True
 
         return options
 
@@ -116,12 +113,27 @@ class MinecraftLauncher:
 
         return jvm_args
 
+    def _systemd_command(self, command: list[str], *, blocking: bool) -> list[str]:
+        systemd_command = [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "--slice=app.slice",
+            "-p",
+            "MemoryHigh=infinity"
+        ]
+
+        if not blocking:
+            systemd_command.append("--no-block")
+
+        return [*systemd_command, "--", *command]
+
+
     def _launch_detached(self, command: list[str]) -> None:
         """Launch Minecraft in background and exit launcher immediately."""
         system = PlatformUtils.get_system()
 
         if system == "windows":
-            # Windows: detach properly
             subprocess.Popen(
                 command,
                 creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
@@ -129,24 +141,23 @@ class MinecraftLauncher:
                 stderr=subprocess.DEVNULL
             )
         else:
-            # Unix-like systems: standard backgrounding
             subprocess.Popen(
-                command,
+                self._systemd_command(command, blocking=False),
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True
             )
 
-        print("Minecraft launched in background. Launcher exiting...")
 
     def _launch_blocking(self, command: list[str]) -> None:
         """Launch Minecraft and wait for it to complete."""
         system = PlatformUtils.get_system()
 
         if system == "windows":
-            # Windows: handle console properly
             creation_flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0) if sys.stdout.isatty() else 0
             subprocess.run(command, check=False, creationflags=creation_flags)
         else:
-            # Unix-like systems: standard launch
-            subprocess.run(command, check=False)
+            subprocess.run(
+                self._systemd_command(command, blocking=True),
+                check=False
+            )

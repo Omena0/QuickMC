@@ -4,7 +4,9 @@ import os
 import platform
 import shutil
 import subprocess
-from typing import Any
+from typing import Any, Literal, TypeAlias
+
+WebViewBackend: TypeAlias = Literal["qt", "gtk", "cef", "mshtml", "edgechromium", "android", "cocoa"]
 
 
 class PlatformUtils:
@@ -191,7 +193,6 @@ class PlatformConfig:
     def _apply_linux_config(config: dict[str, Any]) -> None:
         """Apply Linux-specific configuration."""
         config["java"]["jvm_arguments"].extend([
-            "-XX:+AlwaysPreTouch",
             "-XX:TieredStopAtLevel=1"
         ])
         config["install"]["download_threads"] = 8
@@ -201,14 +202,14 @@ class WebViewManager:
     """Manages platform-specific webview backend selection."""
     
     @staticmethod
-    def get_backends() -> list[str]:
+    def get_backends() -> list[WebViewBackend]:
         """Get preferred webview backends for the current platform."""
         system = PlatformUtils.get_system()
         
         if system == "windows":
-            return ['edgechromium', 'edgehtml', 'mshtml', 'qt', 'cef']
+            return ['edgechromium', 'mshtml', 'qt', 'cef']
         elif system == "darwin":  # macOS
-            return ['cocoa', 'qt', 'webkit']
+            return ['cocoa', 'qt']
         elif system == "linux":
             return ['gtk', 'qt', 'cef']
         else:

@@ -15,7 +15,6 @@
             "-XX:TieredStopAtLevel=1",
             "-XX:+UseFastUnorderedTimeStamps",
             "-XX:+UseLargePages",
-            "-XX:+AlwaysPreTouch",
             "-Xverify:none",
             "-XX:CompileThreshold=1500",
             "-XX:+UnlockDiagnosticVMOptions",
