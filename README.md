@@ -14,6 +14,7 @@ Minecraft window visible within ~10 seconds.
 </summary>
 
 https://github.com/user-attachments/assets/c97e594f-efe1-4664-ab78-1a59e8cc53c4
+
 <sup>(i got kinda unlucky with the launch speed for QuickMC here, so its not quite under 10 seconds.)</sup>>
 </details>
 
