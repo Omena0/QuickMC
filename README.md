@@ -8,11 +8,15 @@ Minecraft window visible within ~10 seconds.
 
 (Measured from launcher start to java process start, with performance mods)
 
-## Video
+<details>
+<summary>
+<h2>Video
+</summary>
 
 <video src="https://github.com/user-attachments/assets/c97e594f-efe1-4664-ab78-1a59e8cc53c4" width="320" height="240" controls></video>
-
 <sup>(i got kinda unlucky with the launch speed for QuickMC here, so its not quite under 10 seconds.)</sup>>
+</details>
+
 
 ## Build & Install
 
