@@ -4,9 +4,15 @@
 **THE** Fastest MC Launcher.
 
 Launches minecraft in under 0.5 seconds.
-Minecraft window visible within 10 seconds.
+Minecraft window visible within ~10 seconds.
 
 (Measured from launcher start to java process start, with performance mods)
+
+## Video
+
+<video src=".github/speed-comparison.mp4" width="640" height="480" controls></video>
+
+<sup>(i got kinda unlucky with the launch speed for QuickMC here, so its not quite under 10 seconds.)</sup>>
 
 ## Build & Install
 
